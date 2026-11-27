@@ -4,6 +4,8 @@ import com.springhost.api.entities.App;
 import com.springhost.api.entities.AppStatus;
 import com.springhost.api.exceptions.DeploymentException;
 import com.springhost.api.repositories.AppRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
@@ -18,6 +20,8 @@ import java.util.List;
 /** Runs the bash scripts in deployment/ that drive Docker and Nginx. */
 @Service
 public class DeploymentService {
+
+    private static final Logger log = LoggerFactory.getLogger(DeploymentService.class);
 
     private final AppRepository appRepository;
     private final File scriptsDir;
@@ -81,7 +85,7 @@ public class DeploymentService {
             try (BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
                 String line;
                 while ((line = reader.readLine()) != null) {
-                    System.out.println(line);
+                    log.info("[{}] {}", script, line);
                 }
             }
             return process.waitFor() == 0;

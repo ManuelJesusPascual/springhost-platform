@@ -11,21 +11,8 @@
 	<groupId>com.springhost</groupId>
 	<artifactId>api</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>api</name>
-	<description>Demo project for Spring Boot</description>
-	<url/>
-	<licenses>
-		<license/>
-	</licenses>
-	<developers>
-		<developer/>
-	</developers>
-	<scm>
-		<connection/>
-		<developerConnection/>
-		<tag/>
-		<url/>
-	</scm>
+	<name>springhost-api</name>
+	<description>REST API of SpringHost, a self-hosted platform that deploys Spring Boot apps from Git into Docker containers</description>
 	<properties>
 		<java.version>21</java.version>
 	</properties>
