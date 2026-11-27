@@ -8,7 +8,7 @@ RUN mvn -B -q package -DskipTests
 
 # Runtime stage. The deployment scripts need bash, git, jq, curl and the Docker CLI;
 # the CLI talks to the host's Docker daemon through the mounted socket.
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:25-jre
 RUN apt-get update \
     && apt-get install -y --no-install-recommends git jq curl \
     && rm -rf /var/lib/apt/lists/*
