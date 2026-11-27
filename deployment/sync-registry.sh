@@ -16,10 +16,10 @@ for CONF in "$CONF_DIR"/*.conf; do
     | sed 's/;//' \
     | cut -d. -f1)
 
-  # Extraer container_name desde proxy_pass (http://demoapp-1:8080)
-  CONTAINER=$(grep -E "proxy_pass http" "$CONF" \
+  # Extraer container_name desde la URL del upstream (http://demoapp:8080)
+  CONTAINER=$(grep -oE 'http://[A-Za-z0-9_.-]+' "$CONF" \
     | head -n1 \
-    | sed -E 's/.*http:\/\/([^:]+).*/\1/')
+    | sed 's#http://##')
 
   # Verificar si el contenedor existe
   if ! docker inspect "$CONTAINER" >/dev/null 2>&1; then

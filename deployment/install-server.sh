@@ -69,10 +69,6 @@ log_info "Creating directory structure..."
 mkdir -p /opt/springhost
 chown -R springhost:springhost /opt/springhost
 
-# Create Docker network
-log_info "Creating Docker network..."
-docker network create springhost-network 2>/dev/null || log_info "Network already exists ✓"
-
 # Enable BuildKit globally
 log_info "Enabling Docker BuildKit..."
 mkdir -p /etc/docker
@@ -90,5 +86,5 @@ log_info ""
 log_info "Next steps:"
 log_info "  1. Upload your springhost-platform/ directory to /opt/springhost/"
 log_info "  2. su - springhost"
-log_info "  3. cd /opt/springhost/docker && docker-compose up -d"
-log_info "  4. cd /opt/springhost/deployment && ./deploy.sh <git_url> <branch>"
+log_info "  3. cd /opt/springhost && cp docker/.env.example docker/.env  (set JWT_SECRET)"
+log_info "  4. docker compose -f docker/docker-compose.yml up -d --build"

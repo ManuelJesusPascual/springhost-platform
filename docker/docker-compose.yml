@@ -1,8 +1,13 @@
-version: "3.8"
+# Local demo stack: PostgreSQL, the SpringHost API, the Nginx proxy and a sample app.
+# Usage (from the repository root):
+#   cp docker/.env.example docker/.env   # then set JWT_SECRET
+#   docker compose -f docker/docker-compose.yml up -d --build
+name: springhost
 
 networks:
-  springhost-network:
-    external: true
+  default:
+    # Fixed name: deploy.sh attaches every deployed app to this network
+    name: springhost-network
 
 volumes:
   postgres_data:
@@ -18,23 +23,46 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     ports:
-      - "5432:5432" # Solo para desarrollo local
-    networks:
-      - springhost-network
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U springhost -d springhost"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    build: ../backend/api
+    container_name: springhost-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/springhost
+      DB_USERNAME: springhost
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in docker/.env}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in docker/.env (at least 32 characters)}
+      DEPLOYMENT_DIR: /springhost/deployment
+      NGINX_HOST: nginx-proxy
+    volumes:
+      # WARNING: the Docker socket gives this container full control of the host. Local use only.
+      - /var/run/docker.sock:/var/run/docker.sock
+      # Same layout as the repository, because the scripts use relative paths
+      - ../deployment:/springhost/deployment
+      - ../apps/deployed:/springhost/apps/deployed
+      - ./nginx/sites-enabled:/springhost/docker/nginx/sites-enabled
+    ports:
+      - "127.0.0.1:8090:8090"
     restart: unless-stopped
 
   nginx:
     image: nginx:alpine
     container_name: nginx-proxy
     ports:
-      - "80:80"
+      - "127.0.0.1:80:80"
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
       - ./nginx/sites-enabled:/etc/nginx/sites-enabled:ro
-    depends_on:
-      - demoapp
-    networks:
-      - springhost-network
     restart: unless-stopped
 
   demoapp:
@@ -43,6 +71,4 @@ services:
     environment:
       SERVER_PORT: 8080
       JAVA_OPTS: "-Xmx512m -Xms256m"
-    networks:
-      - springhost-network
     restart: unless-stopped

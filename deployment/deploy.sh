@@ -218,8 +218,8 @@ docker exec nginx-proxy nginx -s reload
 log_info "Waiting for app to be healthy..."
 sleep 15
 
-# Test health endpoint
-HEALTH_CHECK=$(curl -s -o /dev/null -w "%{http_code}" "http://$SUBDOMAIN/health" 2>/dev/null)
+# Test health endpoint through the proxy (NGINX_HOST is nginx-proxy inside the API container)
+HEALTH_CHECK=$(curl -s -o /dev/null -w "%{http_code}" -H "Host: $SUBDOMAIN" "http://${NGINX_HOST:-localhost}/health" 2>/dev/null)
 
 if [ "$HEALTH_CHECK" = "200" ]; then
     log_info "✅ Deployment successful!"
