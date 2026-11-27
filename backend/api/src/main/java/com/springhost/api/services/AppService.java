@@ -4,16 +4,14 @@ import com.springhost.api.dtos.AppResponse;
 import com.springhost.api.dtos.DeployRequest;
 import com.springhost.api.entities.App;
 import com.springhost.api.entities.User;
-import com.springhost.api.exceptions.BadRequestException;
+import com.springhost.api.exceptions.ConflictException;
 import com.springhost.api.exceptions.NotFoundException;
 import com.springhost.api.repositories.AppRepository;
 import com.springhost.api.repositories.UserRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Service
 public class AppService {
@@ -30,23 +28,17 @@ public class AppService {
 
     // Listar apps de un usuario
     public List<AppResponse> listApps(String userEmail) {
-        Optional<User> user = userRepository.findByEmail(userEmail);
-        if (user.isPresent()) {
-            return appRepository.findByUser(user.get())
-                    .stream()
-                    .map(this::mapToResponse)
-                    .collect(Collectors.toList());
-        } else {
-            throw new NotFoundException("User not found");
-        }
-
+        return appRepository.findByUserEmail(userEmail)
+                .stream()
+                .map(this::mapToResponse)
+                .toList();
     }
 
     // Deploy nueva app
     public AppResponse deployApp(String userEmail, DeployRequest request) {
         // Validar subdomain único
         if (appRepository.existsBySubdomain(request.getSubdomain())) {
-            throw new BadRequestException("Subdomain already taken");
+            throw new ConflictException("Subdomain already taken");
         }
 
         User user = userRepository.findByEmail(userEmail)
@@ -85,27 +77,12 @@ public class AppService {
 
     // Obtener app por id
     public AppResponse getApp(String userEmail, UUID appId) {
-        App app = appRepository.findById(appId)
-                .orElseThrow(() -> new NotFoundException("App not found"));
-
-        User user = userRepository.findByEmail(userEmail).orElseThrow(() -> new NotFoundException("User not found"));
-        if (!app.getUser().getId().equals(user.getId())) {
-            throw new BadRequestException("Unauthorized");
-        }
-
-        return mapToResponse(app);
+        return mapToResponse(getAppEntity(userEmail, appId));
     }
 
     // Eliminar app
     public void deleteApp(String userEmail, UUID appId) {
-        App app = appRepository.findById(appId)
-                .orElseThrow(() -> new NotFoundException("App not found"));
-
-        User user = userRepository.findByEmail(userEmail)
-                .orElseThrow(() -> new NotFoundException("User not found"));
-        if (!app.getUser().getId().equals(user.getId())) {
-            throw new BadRequestException("Unauthorized");
-        }
+        App app = getAppEntity(userEmail, appId);
 
         //appRepository.delete(app);
         try {
@@ -124,16 +101,9 @@ public class AppService {
         );
     }
 
+    /** Apps owned by someone else return 404, so their existence is not revealed. */
     public App getAppEntity(String userEmail, UUID appId) {
-        App app = appRepository.findById(appId)
+        return appRepository.findByIdAndUserEmail(appId, userEmail)
                 .orElseThrow(() -> new NotFoundException("App not found"));
-        User user = userRepository.findByEmail(userEmail)
-                .orElseThrow(() -> new NotFoundException("User not found"));
-
-        if (!app.getUser().getId().equals(user.getId())) {
-            throw new BadRequestException("Unauthorized: This app does not belong to the user");
-        }
-
-        return app;
     }
 }

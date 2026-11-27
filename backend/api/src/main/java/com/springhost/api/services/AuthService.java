@@ -5,14 +5,14 @@ import com.springhost.api.dtos.LoginRequest;
 import com.springhost.api.dtos.RegisterRequest;
 import com.springhost.api.entities.User;
 import com.springhost.api.exceptions.BadRequestException;
+import com.springhost.api.exceptions.ConflictException;
 import com.springhost.api.repositories.UserRepository;
 import com.springhost.api.utils.JwtUtil;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
-import java.util.UUID;
 
 @Service
 public class AuthService {
@@ -37,7 +37,7 @@ public class AuthService {
         }
 
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new BadRequestException("Email already registered");
+            throw new ConflictException("Email already registered");
         }
 
         User user = new User();
@@ -53,11 +53,10 @@ public class AuthService {
     @Transactional
     public AuthResponse login(LoginRequest request) {
         User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() ->
-                        new BadRequestException("Invalid credentials"));
+                .orElseThrow(() -> new BadCredentialsException("Invalid credentials"));
 
         if (!passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
-            throw new BadRequestException("Invalid credentials");
+            throw new BadCredentialsException("Invalid credentials");
         }
 
         String token = jwtUtil.generateToken(user.getEmail());
