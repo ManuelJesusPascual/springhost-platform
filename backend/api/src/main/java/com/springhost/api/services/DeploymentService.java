@@ -4,6 +4,7 @@ import com.springhost.api.entities.App;
 import com.springhost.api.entities.AppStatus;
 import com.springhost.api.exceptions.DeploymentException;
 import com.springhost.api.repositories.AppRepository;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import java.io.BufferedReader;
@@ -23,12 +24,20 @@ public class DeploymentService {
         this.appRepository = appRepository;
     }
 
-    /** Clones, builds and starts the app, then stores RUNNING or FAILED. */
+    /**
+     * Clones, builds and starts the app in a background thread (it takes minutes),
+     * then moves it from DEPLOYING to RUNNING or FAILED.
+     */
+    @Async
     public void deploy(App app) {
-        boolean ok = runScript("deploy.sh",
-                app.getGitUrl(), app.getGitBranch(), app.getSubdomain(), app.getContainerName());
-        app.setStatus(ok ? AppStatus.RUNNING : AppStatus.FAILED);
-        appRepository.save(app);
+        boolean ok;
+        try {
+            ok = runScript("deploy.sh",
+                    app.getGitUrl(), app.getGitBranch(), app.getSubdomain(), app.getContainerName());
+        } catch (DeploymentException e) {
+            ok = false;
+        }
+        appRepository.updateStatus(app.getId(), ok ? AppStatus.RUNNING : AppStatus.FAILED);
     }
 
     /** start, stop or restart. Throws DeploymentException if the script fails. */

@@ -39,8 +39,9 @@ public class AppController {
             @AuthenticationPrincipal UserDetails user,
             @Valid @RequestBody DeployRequest request) {
 
+        // 202: the build continues in the background, poll GET /api/apps/{id} for the status
         AppResponse response = appService.deployApp(user.getUsername(), request);
-        return ResponseEntity.ok(response);
+        return ResponseEntity.accepted().body(response);
     }
 
     @GetMapping("/{id}")
@@ -63,21 +64,21 @@ public class AppController {
 
     @PostMapping("/{id}/start")
     public ResponseEntity<Void> startApp(@AuthenticationPrincipal UserDetails user, @PathVariable UUID id) {
-        App app = appService.getAppEntity(user.getUsername(), id);
+        App app = appService.getManageableApp(user.getUsername(), id);
         deploymentService.manage("start", app);
         return ResponseEntity.ok().build();
     }
 
     @PostMapping("/{id}/stop")
     public ResponseEntity<Void> stopApp(@AuthenticationPrincipal UserDetails user, @PathVariable UUID id) {
-        App app = appService.getAppEntity(user.getUsername(), id);
+        App app = appService.getManageableApp(user.getUsername(), id);
         deploymentService.manage("stop", app);
         return ResponseEntity.ok().build();
     }
 
     @PostMapping("/{id}/restart")
     public ResponseEntity<Void> restartApp(@AuthenticationPrincipal UserDetails user, @PathVariable UUID id) {
-        App app = appService.getAppEntity(user.getUsername(), id);
+        App app = appService.getManageableApp(user.getUsername(), id);
         deploymentService.manage("restart", app);
         return ResponseEntity.ok().build();
     }

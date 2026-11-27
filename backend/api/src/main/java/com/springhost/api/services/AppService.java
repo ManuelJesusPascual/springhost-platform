@@ -45,7 +45,6 @@ public class AppService {
         User user = userRepository.findByEmail(userEmail)
                 .orElseThrow(() -> new NotFoundException("User not found"));
 
-
         String containerName = generateContainerName();
 
         App app = new App();
@@ -57,8 +56,8 @@ public class AppService {
         app.setStatus(AppStatus.DEPLOYING);
         app.setUser(user);
 
+        // Not @Transactional on purpose: the row must be committed before the async deploy starts
         appRepository.save(app);
-
         deploymentService.deploy(app);
 
         return mapToResponse(app);
@@ -77,7 +76,7 @@ public class AppService {
 
     // Eliminar app
     public void deleteApp(String userEmail, UUID appId) {
-        App app = getAppEntity(userEmail, appId);
+        App app = getManageableApp(userEmail, appId);
 
         deploymentService.delete(app);
         appRepository.delete(app);
@@ -90,6 +89,15 @@ public class AppService {
                 app.getStatus(),
                 app.getDeployedAt()
         );
+    }
+
+    /** Start, stop, restart and delete would race with deploy.sh while it is still running. */
+    public App getManageableApp(String userEmail, UUID appId) {
+        App app = getAppEntity(userEmail, appId);
+        if (app.getStatus() == AppStatus.DEPLOYING) {
+            throw new ConflictException("App is still deploying");
+        }
+        return app;
     }
 
     /** Apps owned by someone else return 404, so their existence is not revealed. */
