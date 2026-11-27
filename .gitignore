@@ -1,0 +1,18 @@
+# Secrets
+.env
+*.env
+!.env.example
+
+# Build output
+target/
+build/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Runtime state written by the deployment scripts
+apps/deployed/*
+!apps/deployed/.gitkeep
+deployment/deployed-apps.json
