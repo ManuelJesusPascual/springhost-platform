@@ -16,6 +16,7 @@ public class DeploymentService {
         this.appRepository = appRepository;
     }
 
+    // Arguments are passed as a list, never through a shell string, so they cannot inject commands.
     // Ejecuta deploy.sh
     public void deploy(App app) throws Exception {
         String subdomain = app.getSubdomain();

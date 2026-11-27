@@ -22,12 +22,17 @@ fi
 # Buscar app por subdomain
 get_app() {
     SUBDOMAIN="$1"
-    jq -r ".[] | select(.subdomain==\"$SUBDOMAIN\")" "$OUTPUT_FILE"
+    jq -r --arg sub "$SUBDOMAIN" '.[] | select(.subdomain==$sub)' "$OUTPUT_FILE"
 }
 
 # Verificar argumento
 COMMAND=$1
 ARG=$2
+
+if [ -n "$ARG" ] && [[ ! "$ARG" =~ ^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$ ]]; then
+    log_error "Subdomain inválido: $ARG"
+    exit 1
+fi
 
 case "$COMMAND" in
     list)

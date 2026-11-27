@@ -31,6 +31,24 @@ BRANCH=$2
 SUBDOMAIN=${3:-}
 CONTAINER_NAME_ARG=${4:-}
 
+# Validate input again here: these values reach git, file paths and the Nginx config
+if [[ ! "$GIT_URL" =~ ^https://[A-Za-z0-9.-]+(:[0-9]{1,5})?/[A-Za-z0-9._~/-]+$ ]]; then
+    log_error "Invalid Git URL (only public https:// URLs are allowed): $GIT_URL"
+    exit 1
+fi
+if [[ ! "$BRANCH" =~ ^[A-Za-z0-9_][A-Za-z0-9._/-]*$ || "$BRANCH" == *..* ]]; then
+    log_error "Invalid branch name: $BRANCH"
+    exit 1
+fi
+if [ -n "$SUBDOMAIN" ] && [[ ! "${SUBDOMAIN%.localhost}" =~ ^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$ ]]; then
+    log_error "Invalid subdomain: $SUBDOMAIN"
+    exit 1
+fi
+if [ -n "$CONTAINER_NAME_ARG" ] && [[ ! "$CONTAINER_NAME_ARG" =~ ^[a-z0-9][a-z0-9-]*$ ]]; then
+    log_error "Invalid container name: $CONTAINER_NAME_ARG"
+    exit 1
+fi
+
 # Generate unique app ID
 APP_ID="app-$(date +%s)-$(shuf -i 1000-9999 -n 1)"
 
@@ -76,7 +94,7 @@ log_info "Subdomain: $SUBDOMAIN"
 # Step 1: Clone repository
 log_info "Cloning repository..."
 mkdir -p "$DEPLOY_DIR"
-git clone --branch "$BRANCH" --depth 1 "$GIT_URL" "$DEPLOY_DIR" 2>&1
+git clone --branch "$BRANCH" --depth 1 -- "$GIT_URL" "$DEPLOY_DIR" 2>&1
 
 if [ $? -ne 0 ]; then
     log_error "Failed to clone repository"

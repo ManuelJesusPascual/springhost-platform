@@ -49,11 +49,6 @@ public class AppService {
             throw new BadRequestException("Subdomain already taken");
         }
 
-        // Validar git URL simple
-        if (!request.getGitUrl().startsWith("https://") && !request.getGitUrl().startsWith("git@")) {
-            throw new BadRequestException("Invalid Git URL");
-        }
-
         User user = userRepository.findByEmail(userEmail)
                 .orElseThrow(() -> new NotFoundException("User not found"));
 
