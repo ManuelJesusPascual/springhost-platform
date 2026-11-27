@@ -3,6 +3,7 @@ package com.springhost.api.services;
 import com.springhost.api.dtos.AppResponse;
 import com.springhost.api.dtos.DeployRequest;
 import com.springhost.api.entities.App;
+import com.springhost.api.entities.AppStatus;
 import com.springhost.api.entities.User;
 import com.springhost.api.exceptions.ConflictException;
 import com.springhost.api.exceptions.NotFoundException;
@@ -53,7 +54,7 @@ public class AppService {
         app.setContainerName(containerName);
         app.setGitUrl(request.getGitUrl());
         app.setGitBranch(request.getBranch());
-        app.setStatus("PENDING");
+        app.setStatus(AppStatus.DEPLOYING);
         app.setUser(user);
 
         appRepository.save(app);
@@ -61,7 +62,7 @@ public class AppService {
         try {
             deploymentService.deploy(app); // Ejecuta deploy.sh
         } catch (Exception e) {
-            app.setStatus("FAILED");
+            app.setStatus(AppStatus.FAILED);
             appRepository.save(app);
             e.printStackTrace();
         }

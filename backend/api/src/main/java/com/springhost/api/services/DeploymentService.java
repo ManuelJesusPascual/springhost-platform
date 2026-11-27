@@ -1,6 +1,7 @@
 package com.springhost.api.services;
 
 import com.springhost.api.entities.App;
+import com.springhost.api.entities.AppStatus;
 import com.springhost.api.repositories.AppRepository;
 import org.springframework.stereotype.Service;
 
@@ -43,9 +44,9 @@ public class DeploymentService {
 
         int exitCode = process.waitFor();
         if (exitCode != 0) {
-            app.setStatus("FAILED");
+            app.setStatus(AppStatus.FAILED);
         } else {
-            app.setStatus("DEPLOYED");
+            app.setStatus(AppStatus.RUNNING);
         }
 
         appRepository.save(app);
@@ -72,13 +73,11 @@ public class DeploymentService {
 
         int exitCode = process.waitFor();
         if (exitCode != 0) {
-            app.setStatus("FAILED");
+            app.setStatus(AppStatus.FAILED);
         } else {
             switch (command) {
-                case "start" -> app.setStatus("RUNNING");
-                case "stop" -> app.setStatus("STOPPED");
-                case "restart" -> app.setStatus("RUNNING");
-                case "delete" -> app.setStatus("DELETED");
+                case "start", "restart" -> app.setStatus(AppStatus.RUNNING);
+                case "stop" -> app.setStatus(AppStatus.STOPPED);
             }
         }
 

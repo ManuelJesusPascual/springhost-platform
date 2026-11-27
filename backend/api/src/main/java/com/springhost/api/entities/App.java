@@ -42,8 +42,9 @@ public class App {
     
     private String javaVersion;
     
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private String status = "deploying";  // deploying, running, stopped, failed
+    private AppStatus status = AppStatus.DEPLOYING;
     
     @CreationTimestamp
     @Column(nullable = false, updatable = false)

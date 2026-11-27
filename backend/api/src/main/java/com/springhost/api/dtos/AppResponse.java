@@ -1,5 +1,6 @@
 package com.springhost.api.dtos;
 
+import com.springhost.api.entities.AppStatus;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
@@ -11,6 +12,6 @@ import java.util.UUID;
 public class AppResponse {
     private UUID id;
     private String subdomain;
-    private String status;
+    private AppStatus status;
     private LocalDateTime createdAt;
 }
