@@ -4,6 +4,7 @@ import com.springhost.api.entities.App;
 import com.springhost.api.entities.AppStatus;
 import com.springhost.api.exceptions.DeploymentException;
 import com.springhost.api.repositories.AppRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
@@ -19,9 +20,12 @@ import java.util.List;
 public class DeploymentService {
 
     private final AppRepository appRepository;
+    private final File scriptsDir;
 
-    public DeploymentService(AppRepository appRepository) {
+    public DeploymentService(AppRepository appRepository,
+                             @Value("${springhost.deployment-dir}") String scriptsDir) {
         this.appRepository = appRepository;
+        this.scriptsDir = new File(scriptsDir);
     }
 
     /**
@@ -70,7 +74,7 @@ public class DeploymentService {
         command.addAll(List.of(args));
 
         ProcessBuilder pb = new ProcessBuilder(command)
-                .directory(new File("../../deployment"))
+                .directory(scriptsDir)
                 .redirectErrorStream(true);
         try {
             Process process = pb.start();
