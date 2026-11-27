@@ -13,10 +13,9 @@ log_info() { echo -e "${GREEN}[INFO]${NC} $1"; }
 log_warn() { echo -e "${YELLOW}[WARN]${NC} $1"; }
 log_error() { echo -e "${RED}[ERROR]${NC} $1"; }
 
-# Comprobar que deployed-apps.json existe
+# Generar el registro si no existe
 if [ ! -f "$OUTPUT_FILE" ]; then
-    log_error "$OUTPUT_FILE no encontrado. Ejecuta ./sync-registry.sh primero."
-    exit 1
+    ./sync-registry.sh >/dev/null
 fi
 
 # Buscar app por subdomain
@@ -121,15 +120,15 @@ case "$COMMAND" in
         fi
         APP_JSON=$(get_app "$ARG")
         if [ -z "$APP_JSON" ]; then
-            log_error "App '$ARG' no encontrada."
-            exit 1
+            # Idempotente: un deploy fallido ya limpió sus recursos
+            log_warn "App '$ARG' no encontrada en el registro, nada que borrar."
+            exit 0
         fi
         CONTAINER=$(echo "$APP_JSON" | jq -r '.container_name')
-        # Stop y remove container
+        # Leer la imagen antes de borrar el contenedor
+        IMAGE=$(docker inspect -f '{{.Config.Image}}' "$CONTAINER" 2>/dev/null)
         docker stop "$CONTAINER" >/dev/null 2>&1
         docker rm "$CONTAINER" >/dev/null 2>&1
-        # Remove image
-        IMAGE=$(docker inspect "$CONTAINER" 2>/dev/null | jq -r '.[0].Config.Image // empty')
         [ -n "$IMAGE" ] && docker rmi "$IMAGE" >/dev/null 2>&1
         # Remove deployed code
         DEPLOY_DIR="../apps/deployed/$CONTAINER"
@@ -138,6 +137,7 @@ case "$COMMAND" in
         SUBDOMAIN_CONF_NAME=$(echo "$ARG" | cut -d. -f1)
         NGINX_CONF="../docker/nginx/sites-enabled/${SUBDOMAIN_CONF_NAME}.conf"
         [ -f "$NGINX_CONF" ] && rm -f "$NGINX_CONF"
+        docker exec nginx-proxy nginx -s reload >/dev/null 2>&1 || log_warn "No se pudo recargar Nginx"
         # Re-sincronizar JSON
         ./sync-registry.sh
         log_info "App '$ARG' eliminada completamente."

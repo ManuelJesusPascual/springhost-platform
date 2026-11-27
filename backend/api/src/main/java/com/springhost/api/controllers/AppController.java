@@ -62,21 +62,21 @@ public class AppController {
     }
 
     @PostMapping("/{id}/start")
-    public ResponseEntity<Void> startApp(@AuthenticationPrincipal UserDetails user, @PathVariable UUID id) throws Exception {
+    public ResponseEntity<Void> startApp(@AuthenticationPrincipal UserDetails user, @PathVariable UUID id) {
         App app = appService.getAppEntity(user.getUsername(), id);
         deploymentService.manage("start", app);
         return ResponseEntity.ok().build();
     }
 
     @PostMapping("/{id}/stop")
-    public ResponseEntity<Void> stopApp(@AuthenticationPrincipal UserDetails user, @PathVariable UUID id) throws Exception {
+    public ResponseEntity<Void> stopApp(@AuthenticationPrincipal UserDetails user, @PathVariable UUID id) {
         App app = appService.getAppEntity(user.getUsername(), id);
         deploymentService.manage("stop", app);
         return ResponseEntity.ok().build();
     }
 
     @PostMapping("/{id}/restart")
-    public ResponseEntity<Void> restartApp(@AuthenticationPrincipal UserDetails user, @PathVariable UUID id) throws Exception {
+    public ResponseEntity<Void> restartApp(@AuthenticationPrincipal UserDetails user, @PathVariable UUID id) {
         App app = appService.getAppEntity(user.getUsername(), id);
         deploymentService.manage("restart", app);
         return ResponseEntity.ok().build();

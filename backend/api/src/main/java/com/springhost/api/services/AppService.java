@@ -59,13 +59,7 @@ public class AppService {
 
         appRepository.save(app);
 
-        try {
-            deploymentService.deploy(app); // Ejecuta deploy.sh
-        } catch (Exception e) {
-            app.setStatus(AppStatus.FAILED);
-            appRepository.save(app);
-            e.printStackTrace();
-        }
+        deploymentService.deploy(app);
 
         return mapToResponse(app);
     }
@@ -85,12 +79,8 @@ public class AppService {
     public void deleteApp(String userEmail, UUID appId) {
         App app = getAppEntity(userEmail, appId);
 
-        //appRepository.delete(app);
-        try {
-            deploymentService.manage("delete",app);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
+        deploymentService.delete(app);
+        appRepository.delete(app);
     }
 
     private AppResponse mapToResponse(App app) {
