@@ -2,6 +2,8 @@
 
 # SpringHost
 
+[![CI](https://github.com/ManuelJesusPascual/springhost-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/ManuelJesusPascual/springhost-platform/actions/workflows/ci.yml)
+
 A self-hosted mini PaaS for Spring Boot. Send a Git URL to a REST API and SpringHost clones the
 repository, builds a Docker image, starts the container and publishes it at
 `http://<subdomain>.localhost` behind an Nginx reverse proxy.
