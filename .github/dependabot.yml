@@ -16,3 +16,10 @@ updates:
     directory: /backend/api
     schedule:
       interval: weekly
+    # Stay on Java 21 LTS
+    ignore:
+      - dependency-name: eclipse-temurin
+        update-types: ["version-update:semver-major"]
+      # The Java version is a tag suffix (3.9-eclipse-temurin-21), which semver rules do not cover.
+      # The floating 3.9 tag already picks up Maven patch releases on rebuild.
+      - dependency-name: maven
